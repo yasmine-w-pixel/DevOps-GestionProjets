@@ -1,7 +1,10 @@
 package tn.esprit.backend.controller;
 
 import lombok.AllArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+import tn.esprit.backend.dto.ProjetDetailleDTO;
 import tn.esprit.backend.entity.ProjetDetaille;
 import tn.esprit.backend.service.IProjetDetailleService;
 
@@ -16,12 +19,19 @@ public class ProjetDetailleController {
     IProjetDetailleService projetDetailleService;
 
     @PostMapping("/add")
-    public ProjetDetaille addProjetDetaille(@RequestBody ProjetDetaille projetDetaille) {
+    public ProjetDetaille addProjetDetaille(@RequestBody ProjetDetailleDTO dto) {
+        ProjetDetaille projetDetaille = new ProjetDetaille();
+        copier(dto, projetDetaille);
         return projetDetailleService.addProjetDetaille(projetDetaille);
     }
 
     @PutMapping("/update")
-    public ProjetDetaille updateProjetDetaille(@RequestBody ProjetDetaille projetDetaille) {
+    public ProjetDetaille updateProjetDetaille(@RequestBody ProjetDetailleDTO dto) {
+        ProjetDetaille projetDetaille = projetDetailleService.getProjetDetailleById(dto.id());
+        if (projetDetaille == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Projet detaille introuvable");
+        }
+        copier(dto, projetDetaille);
         return projetDetailleService.updateProjetDetaille(projetDetaille);
     }
 
@@ -48,5 +58,12 @@ public class ProjetDetailleController {
     @PutMapping("/assign-projet/{projetDetailleId}/{projetId}")
     public ProjetDetaille assignProjetDetailleToProjet(@PathVariable Long projetDetailleId, @PathVariable Long projetId) {
         return projetDetailleService.assignProjetDetailleToProjet(projetDetailleId, projetId);
+    }
+
+    private static void copier(ProjetDetailleDTO dto, ProjetDetaille projetDetaille) {
+        projetDetaille.setDescription(dto.description());
+        projetDetaille.setTechnologie(dto.technologie());
+        projetDetaille.setCoutProvisoire(dto.coutProvisoire());
+        projetDetaille.setDateDebut(dto.dateDebut());
     }
 }
